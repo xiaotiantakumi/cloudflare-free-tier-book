@@ -1,0 +1,62 @@
+import { bindings, defineConfig } from "cf/config";
+import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
+
+export default defineConfig(({ mode }) => {
+	// 本番は mode が "production" のときだけ。知らない mode は検証用になる（第2章）。
+	const production = mode === "production";
+	// 手元の偽の発行者につなぐのは --mode fake を付けたときだけ。
+	const fake = mode === "fake";
+	const local = fake || mode === "development";
+	// Worker と D1 の名前。本番、検証用、偽物用を分ける。
+	const name = fake ? "drill-fake" : production ? "drill" : "drill-dev";
+	// WorkOS のクライアント ID は、本番の環境と検証用の環境で別のもの。
+	const clientId = fake
+		? "client_fake_drill"
+		: production
+			? "client_REPLACE_LIVE"
+			: "client_REPLACE_TEST";
+	const workosApi = fake ? "http://localhost:8799" : "https://api.workos.com";
+
+	return {
+		worker: {
+			name,
+			compatibilityDate: "2026-12-17",
+			entrypoint,
+			assets: {
+				// この2つの下だけ、静的ファイルより先に Worker を起こす。
+				runWorkerFirst: ["/api/*", "/auth/*"],
+				// 無いファイルには public/404.html を返す。上の runWorkerFirst と2つそろうと、Worker は起きない。
+				notFoundHandling: "404-page",
+			},
+			observability: {
+				enabled: true,
+				// ログとトレースに、URL の ? より後ろを残さない。
+				redactQueryString: true,
+				// 要求ごとの自動の記録には IP アドレスが残りうるので止め、自分で書くログだけにする。
+				logs: { enabled: true, invocationLogs: false },
+				traces: { enabled: true, headSamplingRate: 0.05 },
+				issues: { enabled: true },
+			},
+			env: {
+				STAGE: bindings.text(production ? "production" : "development"),
+				// 公開する前に、example を自分の workers.dev のサブドメインに直す。
+				APP_ORIGIN: bindings.text(
+					local ? "http://localhost:5173" : `https://${name}.example.workers.dev`,
+				),
+				WORKOS_API: bindings.text(workosApi),
+				WORKOS_CLIENT_ID: bindings.text(clientId),
+				WORKOS_ISSUER: bindings.text(`${workosApi}/user_management/${clientId}`),
+				WORKOS_API_KEY: bindings.secret(),
+				COOKIE_KEY: bindings.secret(),
+				// 手元用の ID は自分で決めた UUID。cf d1 migrations apply --local に渡すために要る。
+				DB: bindings.d1(
+					fake
+						? { id: "00000000-0000-4000-8000-000000000001" }
+						: local
+							? { id: "00000000-0000-4000-8000-000000000002" }
+							: { name },
+				),
+			},
+		},
+	};
+});

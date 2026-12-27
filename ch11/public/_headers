@@ -1,0 +1,14 @@
+# 静的ファイルに付ける見出し。Worker の応答（/api/ と /auth/）には付かない。
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+  X-Frame-Options: DENY
+
+/units.json
+  Cache-Control: public, max-age=3600
+
+/samples.json
+  Cache-Control: public, max-age=3600
+
+/media/*
+  Cache-Control: public, max-age=86400

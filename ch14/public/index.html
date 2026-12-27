@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>一日十問</title>
+	</head>
+	<body>
+		<h1>一日十問</h1>
+		<p id="status">接続を確認中</p>
+		<a href="/auth/login" rel="nofollow">ログイン</a>
+		<form id="checkout" method="post" action="/api/billing/checkout">
+			<!-- 試験用のサイトキー。公開する前に、自分の部品のものへ替える -->
+			<div
+				class="cf-turnstile"
+				data-sitekey="1x00000000000000000000AA"
+				data-action="checkout"
+				data-callback="onHuman"
+				data-expired-callback="onHumanExpired"
+			></div>
+			<button disabled>有料会員になる</button>
+		</form>
+		<form method="post" action="/api/billing/portal"><button>解約・カードの変更</button></form>
+		<form id="logout" method="post" action="/auth/logout"><button>ログアウト</button></form>
+		<p id="left"></p>
+		<a href="/progress.html">進み具合（有料会員）</a>
+		<a href="/note-sample.html">見本のノート</a>
+		<a href="/notes.html">解説ノート（有料会員）</a>
+		<section id="drill" hidden>
+			<label
+				>単元
+				<select id="topic"></select
+			></label>
+			<span id="count"></span>
+			<button id="begin">はじめる</button>
+			<ol id="quiz"></ol>
+			<button id="grade" hidden>まとめて採点</button>
+		</section>
+		<p id="result"></p>
+		<form id="ask" hidden>
+			<h2>AI に聞く</h2>
+			<p>
+				答えは AI が作ります。間違うことがあります。書いた文は Cloudflare の AI
+				に送られ、このサイトには残りません。名前や連絡先は書かないでください。
+			</p>
+			<select name="question"></select>
+			<input name="text" maxlength="200" required placeholder="例: ほかの選択肢はなぜ違いますか" />
+			<!-- ここも、公開する前に自分のサイトキーへ替える -->
+			<div
+				class="cf-turnstile"
+				data-sitekey="1x00000000000000000000AA"
+				data-action="ask"
+				data-callback="onAskHuman"
+				data-expired-callback="onAskHumanExpired"
+			></div>
+			<button disabled>聞く</button>
+			<p id="answer"></p>
+		</form>
+		<h2>見本の10問</h2>
+		<p>ログインしなくても読めます。答えは押すと開きます。</p>
+		<ol id="samples"></ol>
+		<script src="/human.js"></script>
+		<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+		<script type="module" src="/app.js"></script>
+	</body>
+</html>

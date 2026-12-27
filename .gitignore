@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.cloudflare/
+.wrangler/
+out/
+drafts/
+# 秘密の値を書くファイル（見本の .example だけを残す）
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+# D1 の書き出し、記録、点検の材料
+backup*.sql
+audit.json
+week.diff
+weekly.txt
+*.log
+.DS_Store

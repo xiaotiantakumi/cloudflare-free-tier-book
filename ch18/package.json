@@ -1,0 +1,13 @@
+{
+	"name": "cost",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"cost": "node cost.ts",
+		"storage": "node storage.ts",
+		"test": "node --test cost.test.ts"
+	},
+	"engines": {
+		"node": "^22.19.0 || ^24.11.0 || >=26.0.0"
+	}
+}

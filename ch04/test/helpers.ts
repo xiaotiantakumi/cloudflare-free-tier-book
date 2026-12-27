@@ -1,0 +1,68 @@
+import { env, exports } from "cloudflare:workers";
+
+export const ORIGIN = "https://drill.test";
+
+/** Cookie を覚えて自分では転送先を追わない、小さなブラウザの代わり。 */
+export class Browser {
+	cookies = new Map<string, string>();
+	setCookieHeaders: string[] = [];
+
+	async request(url: string, init: RequestInit = {}): Promise<Response> {
+		const headers = new Headers(init.headers);
+		const target = new URL(url, ORIGIN);
+		if (target.origin !== ORIGIN) {
+			return fetch(target, { ...init, redirect: "manual" });
+		}
+		headers.set("Cookie", [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; "));
+		const response = await exports.default.fetch(
+			new Request(target, { ...init, headers, redirect: "manual" }),
+		);
+		this.setCookieHeaders = response.headers.getSetCookie();
+		for (const line of this.setCookieHeaders) {
+			const [, name = "", value = ""] = line.match(/^([^=]+)=([^;]*)/) ?? [];
+			if (line.includes("Max-Age=0")) this.cookies.delete(name);
+			else this.cookies.set(name, value);
+		}
+		return response;
+	}
+
+	post(url: string, origin = ORIGIN): Promise<Response> {
+		return this.request(url, { method: "POST", headers: { Origin: origin } });
+	}
+
+	/** 画面の操作と同じ形で、JSON を付けた POST を送る。 */
+	send(url: string, body: unknown): Promise<Response> {
+		return this.request(url, {
+			method: "POST",
+			headers: { Origin: ORIGIN },
+			body: typeof body === "string" ? body : JSON.stringify(body),
+		});
+	}
+
+	/** ログインの開始から、アプリに戻って Cookie を受け取るまで。 */
+	async login(returnTo = "/"): Promise<Response> {
+		const start = await this.request(`/auth/login?return_to=${encodeURIComponent(returnTo)}`);
+		const back = await this.request(start.headers.get("Location")!);
+		return this.request(back.headers.get("Location")!);
+	}
+}
+
+export async function fake<T = any>(action: string, body?: unknown): Promise<T> {
+	const response = await fetch(`${env.WORKOS_API}/__fake/${action}`, {
+		...(body !== undefined && { method: "POST", body: JSON.stringify(body) }),
+	});
+	return response.json<T>();
+}
+
+export async function signed(claims = {}, seconds?: number): Promise<string> {
+	const base = { sub: "user_A", sid: "session_x" };
+	return (await fake("sign", { claims: { ...base, ...claims }, seconds })).token;
+}
+
+export async function addUser(id: string, status = "active"): Promise<void> {
+	await env.DB.prepare(
+		"INSERT INTO users (id, status, created_at) VALUES (?1, ?2, 0) ON CONFLICT (id) DO UPDATE SET status = ?2",
+	)
+		.bind(id, status)
+		.run();
+}

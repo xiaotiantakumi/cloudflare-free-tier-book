@@ -1,0 +1,42 @@
+[
+	{
+		"question": "12 × 12 は？",
+		"answer": "144"
+	},
+	{
+		"question": "1週間は何時間？",
+		"answer": "168時間"
+	},
+	{
+		"question": "1日は何秒？",
+		"answer": "86,400秒"
+	},
+	{
+		"question": "2の10乗は？",
+		"answer": "1,024"
+	},
+	{
+		"question": "三角形の内角の和は？",
+		"answer": "180度"
+	},
+	{
+		"question": "水の化学式は？",
+		"answer": "H2O"
+	},
+	{
+		"question": "HTTP の状態コード 404 の意味は？",
+		"answer": "要求されたものが見つからない"
+	},
+	{
+		"question": "日本の都道府県の数は？",
+		"answer": "47"
+	},
+	{
+		"question": "1バイトは何ビット？",
+		"answer": "8ビット"
+	},
+	{
+		"question": "うるう年の2月は何日まで？",
+		"answer": "29日"
+	}
+]
