@@ -58,5 +58,6 @@ export default defineConfig({
 		}),
 	],
 	// 遅い PC でも途中で打ち切られないように、1件の上限を既定の5秒から延ばす。
-	test: { setupFiles: ["./test/setup.ts"], testTimeout: 30_000 },
+	// front/ の試験は、front/ の中で動かす。
+	test: { include: ["test/*.test.ts"], setupFiles: ["./test/setup.ts"], testTimeout: 30_000 },
 });

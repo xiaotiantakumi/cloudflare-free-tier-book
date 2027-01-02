@@ -17,20 +17,27 @@ export default defineConfig(({ mode }) => {
 			: "client_REPLACE_TEST";
 	const workosApi = fake ? "http://localhost:8799" : "https://api.workos.com";
 
+	// 手元では、これまでどおり1つの Worker で動かす。
+	// 公開するときは、名前と外の住所と画面のファイルを、フロント（front/）に譲る。
+	const place = local
+		? {
+				name,
+				assets: {
+					// この2つの下だけ、静的ファイルより先に Worker を起こす。
+					runWorkerFirst: ["/api/*", "/auth/*"],
+					// 無いファイルには public/404.html を返す。上の runWorkerFirst と2つそろうと、Worker は起きない。
+					notFoundHandling: "404-page" as const,
+				},
+			}
+		: { name: `${name}-api`, workersDev: false };
+
 	return {
 		worker: {
-			name,
+			...place,
 			compatibilityDate: "2026-12-17",
 			entrypoint,
-			// ドメインを持たない間は workers.dev が唯一の入口。版ごとの URL は、誰でも開けるので作らない。
-			workersDev: true,
+			// 版ごとの URL は、誰でも開けるので作らない。
 			previewUrls: false,
-			assets: {
-				// この2つの下だけ、静的ファイルより先に Worker を起こす。
-				runWorkerFirst: ["/api/*", "/auth/*"],
-				// 無いファイルには public/404.html を返す。上の runWorkerFirst と2つそろうと、Worker は起きない。
-				notFoundHandling: "404-page",
-			},
 			observability: {
 				enabled: true,
 				// ログとトレースに、URL の ? より後ろを残さない。

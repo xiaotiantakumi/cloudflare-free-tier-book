@@ -2,7 +2,9 @@ import workersLint from "@cloudflare/oxlint-config/vite-plus";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { defineConfig } from "vite-plus";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+	// 公開するときの画面のファイルは、フロントだけが持つ。
+	publicDir: mode === "fake" || mode === "development" ? "public" : false,
 	plugins: [cloudflare()],
 	fmt: { useTabs: true },
 	lint: {
@@ -21,7 +23,7 @@ export default defineConfig({
 		overrides: [
 			{
 				// 試験と偽の発行者と道具は、わざと壊れた値を作るので型の規則をゆるめる。
-				files: ["test/**", "fake/**", "bench/**", "scripts/**"],
+				files: ["test/**", "fake/**", "bench/**", "scripts/**", "front/test/**"],
 				rules: {
 					"no-console": "off",
 					"no-promise-executor-return": "off",
@@ -49,11 +51,11 @@ export default defineConfig({
 			},
 			{
 				// Workers Logs captures console output from the Worker.
-				files: ["src/**"],
+				files: ["src/**", "front/src/**"],
 				rules: {
 					"no-console": ["error", { allow: ["log", "warn", "error"] }],
 				},
 			},
 		],
 	},
-});
+}));

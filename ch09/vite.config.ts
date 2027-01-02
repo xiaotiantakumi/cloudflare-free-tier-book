@@ -3,6 +3,8 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig(({ mode }) => ({
+	// 公開するときの画面のファイルは、フロントだけが持つ。
+	publicDir: mode === "fake" || mode === "development" ? "public" : false,
 	// 偽物で動かすときは、Cloudflare につながない。AI のためのログインも要らなくなる。
 	plugins: [cloudflare({ remoteBindings: mode !== "fake" })],
 	fmt: { useTabs: true },
@@ -22,7 +24,7 @@ export default defineConfig(({ mode }) => ({
 		overrides: [
 			{
 				// 試験と偽の発行者と道具は、わざと壊れた値を作るので型の規則をゆるめる。
-				files: ["test/**", "fake/**", "bench/**", "scripts/**"],
+				files: ["test/**", "fake/**", "bench/**", "scripts/**", "front/test/**"],
 				rules: {
 					"no-console": "off",
 					"no-promise-executor-return": "off",
@@ -50,7 +52,7 @@ export default defineConfig(({ mode }) => ({
 			},
 			{
 				// Workers Logs captures console output from the Worker.
-				files: ["src/**"],
+				files: ["src/**", "front/src/**"],
 				rules: {
 					"no-console": ["error", { allow: ["log", "warn", "error"] }],
 				},
